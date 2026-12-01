@@ -2,6 +2,7 @@ package ro.parcare.parcare_automatizate.domain.model;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -21,6 +22,8 @@ import java.util.List;
 // Entitatea root a agregatului Parcare.
 // Zonele, tarifele si zilele speciale se adauga doar prin parcare.
 @Entity
+// datele de audit (creare / modificare) le completeaza AuditListener, automat
+@EntityListeners(AuditListener.class)
 public class Parcare implements Auditabil {
 
     @Id

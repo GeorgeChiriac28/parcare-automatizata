@@ -14,7 +14,6 @@ public class SesiuneFactoryImpl implements SesiuneFactory {
         // constructorul pune deja starea ACTIVA
         // id-ul il da baza de date, la salvare
         SesiuneParcare sesiune = new SesiuneParcare(nrAuto, oraIntrare, idLoc);
-        sesiune.setDataCreare(LocalDateTime.now());
         return sesiune;
     }
 }

@@ -18,7 +18,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
@@ -63,7 +62,6 @@ class FactoryTest {
         Parcare parcare = parcareFactory.creeazaParcare("Parcare Centru", "Str. Lapusneanu 10", 10, 8, 2, 70);
 
         assertEquals(3, parcare.getTarife().size());
-        assertNotNull(parcare.getDataCreare());
     }
 
     @Test

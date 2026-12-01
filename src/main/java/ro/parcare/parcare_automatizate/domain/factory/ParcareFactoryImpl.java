@@ -10,7 +10,6 @@ import ro.parcare.parcare_automatizate.domain.model.Tarif;
 import ro.parcare.parcare_automatizate.domain.model.Zona;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Component
 public class ParcareFactoryImpl implements ParcareFactory {
@@ -57,7 +56,6 @@ public class ParcareFactoryImpl implements ParcareFactory {
         parcare.adaugaTarif(new Tarif(TipZi.EVENIMENT, new BigDecimal("10.00"), new BigDecimal("50.00"),
                 new BigDecimal("100.00"), new BigDecimal("500.00")));
 
-        parcare.setDataCreare(LocalDateTime.now());
         return parcare;
     }
 }

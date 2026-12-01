@@ -8,7 +8,6 @@ import ro.parcare.parcare_automatizate.domain.model.PlataAbonament;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
@@ -21,7 +20,6 @@ public class AbonamentFactoryImpl implements AbonamentFactory {
         // id-ul il da baza de date, la salvare
 
         abonament.adaugaPlata(creeazaPlata(dataInceput, pret));
-        abonament.setDataCreare(LocalDateTime.now());
         return abonament;
     }
 

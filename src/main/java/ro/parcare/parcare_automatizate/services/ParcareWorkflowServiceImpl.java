@@ -21,7 +21,6 @@ import ro.parcare.parcare_automatizate.domain.model.SesiuneParcare;
 import ro.parcare.parcare_automatizate.domain.model.Tarif;
 import ro.parcare.parcare_automatizate.domain.model.Vehicul;
 import ro.parcare.parcare_automatizate.domain.model.Zona;
-import ro.parcare.parcare_automatizate.domain.services.AuditService;
 import ro.parcare.parcare_automatizate.domain.services.CalculService;
 import ro.parcare.parcare_automatizate.domain.services.ValidareService;
 import ro.parcare.parcare_automatizate.infrastructure.ParcareRepository;
@@ -48,14 +47,13 @@ public class ParcareWorkflowServiceImpl implements ParcareWorkflowService {
     private final ValidareService validare;
     private final AbonamentWorkflowService abonamente;
     private final NotificareService notificari;
-    private final AuditService audit;
 
     public ParcareWorkflowServiceImpl(ParcareRepository parcareRepository,
                                       SesiuneParcareRepository sesiuneRepository,
                                       VehiculRepository vehiculRepository, SesiuneFactory sesiuneFactory,
                                       CalculService calcul, ValidareService validare,
                                       AbonamentWorkflowService abonamente,
-                                      NotificareService notificari, AuditService audit) {
+                                      NotificareService notificari) {
         this.parcareRepository = parcareRepository;
         this.sesiuneRepository = sesiuneRepository;
         this.vehiculRepository = vehiculRepository;
@@ -64,7 +62,6 @@ public class ParcareWorkflowServiceImpl implements ParcareWorkflowService {
         this.validare = validare;
         this.abonamente = abonamente;
         this.notificari = notificari;
-        this.audit = audit;
     }
 
     @Override
@@ -99,7 +96,6 @@ public class ParcareWorkflowServiceImpl implements ParcareWorkflowService {
 
         SesiuneParcare sesiune = sesiuneFactory.creeazaSesiune(nrAuto, ora, loc.getId());
         loc.setStare(StareLoc.OCUPAT);
-        audit.inregistreazaCreare(sesiune, ora);
         // sesiunea e noua, deci o salvam
         return sesiuneRepository.save(sesiune);
     }
@@ -143,7 +139,6 @@ public class ParcareWorkflowServiceImpl implements ParcareWorkflowService {
             notificari.trimite(TipNotificare.PLATA_ESUATA, "Plata esuata pentru vehiculul " + nrAuto, acum);
         }
 
-        audit.inregistreazaModificare(sesiune, acum);
         return plata;
     }
 
@@ -164,7 +159,6 @@ public class ParcareWorkflowServiceImpl implements ParcareWorkflowService {
         if (loc != null) {
             loc.setStare(StareLoc.LIBER);
         }
-        audit.inregistreazaModificare(sesiune, ora);
         return true;
     }
 

@@ -13,7 +13,6 @@ import ro.parcare.parcare_automatizate.domain.model.Parcare;
 import ro.parcare.parcare_automatizate.domain.model.PlataAbonament;
 import ro.parcare.parcare_automatizate.domain.model.Sofer;
 import ro.parcare.parcare_automatizate.domain.model.Zona;
-import ro.parcare.parcare_automatizate.domain.services.AuditService;
 import ro.parcare.parcare_automatizate.domain.services.CalculService;
 import ro.parcare.parcare_automatizate.domain.services.ValidareService;
 import ro.parcare.parcare_automatizate.infrastructure.AbonamentRepository;
@@ -39,14 +38,13 @@ public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
     private final ValidareService validare;
     private final CalculService calcul;
     private final NotificareService notificari;
-    private final AuditService audit;
 
     // Spring ne da singur obiectele de care avem nevoie (prin constructor)
     public AbonamentWorkflowServiceImpl(ParcareRepository parcareRepository,
                                         AbonamentRepository abonamentRepository,
                                         SoferRepository soferRepository, AbonamentFactory abonamentFactory,
                                         ValidareService validare, CalculService calcul,
-                                        NotificareService notificari, AuditService audit) {
+                                        NotificareService notificari) {
         this.parcareRepository = parcareRepository;
         this.abonamentRepository = abonamentRepository;
         this.soferRepository = soferRepository;
@@ -54,7 +52,6 @@ public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
         this.validare = validare;
         this.calcul = calcul;
         this.notificari = notificari;
-        this.audit = audit;
     }
 
     @Override
@@ -92,7 +89,6 @@ public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
 
         Abonament abonament = abonamentFactory.creeazaAbonament(idSofer, nrAuto, loc.getId(), reinnoireAutomata,
                 dataInceput, pret);
-        audit.inregistreazaCreare(abonament, LocalDateTime.now());
         // cascade: odata cu abonamentul se salveaza si prima plata
         return abonamentRepository.save(abonament);
     }
@@ -118,7 +114,6 @@ public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
         PlataAbonament plata = abonamentFactory.creeazaPlataUrmatoare(abonament, pret);
         abonament.adaugaPlata(plata);
         abonament.setStare(StareAbonament.ACTIV);
-        audit.inregistreazaModificare(abonament, acum);
         return true;
     }
 
@@ -141,7 +136,6 @@ public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
                     reinnoieste(abonament, true, acum);
                 } else {
                     abonament.setStare(StareAbonament.EXPIRAT);
-                    audit.inregistreazaModificare(abonament, acum);
                 }
             }
         }

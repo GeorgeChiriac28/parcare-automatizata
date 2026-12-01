@@ -14,7 +14,6 @@ import ro.parcare.parcare_automatizate.domain.model.Parcare;
 import ro.parcare.parcare_automatizate.domain.model.SesiuneParcare;
 import ro.parcare.parcare_automatizate.domain.model.Tarif;
 import ro.parcare.parcare_automatizate.domain.model.ZiSpeciala;
-import ro.parcare.parcare_automatizate.domain.services.AuditService;
 import ro.parcare.parcare_automatizate.domain.services.ValidareService;
 import ro.parcare.parcare_automatizate.infrastructure.ParcareRepository;
 import ro.parcare.parcare_automatizate.infrastructure.PlataRepository;
@@ -37,20 +36,18 @@ public class AdministrareWorkflowServiceImpl implements AdministrareWorkflowServ
     private final ParcareWorkflowService parcareWorkflow;
     private final AbonamentWorkflowService abonamente;
     private final NotificareService notificari;
-    private final AuditService audit;
 
     public AdministrareWorkflowServiceImpl(ParcareRepository parcareRepository, PlataRepository plataRepository,
                                            ValidareService validare,
                                            ParcareWorkflowService parcareWorkflow,
                                            AbonamentWorkflowService abonamente,
-                                           NotificareService notificari, AuditService audit) {
+                                           NotificareService notificari) {
         this.parcareRepository = parcareRepository;
         this.plataRepository = plataRepository;
         this.validare = validare;
         this.parcareWorkflow = parcareWorkflow;
         this.abonamente = abonamente;
         this.notificari = notificari;
-        this.audit = audit;
     }
 
     @Override
@@ -118,7 +115,6 @@ public class AdministrareWorkflowServiceImpl implements AdministrareWorkflowServ
                 tarif.setPretAbonament(pretAbonament);
             }
         }
-        audit.inregistreazaModificare(parcare, LocalDateTime.now());
     }
 
     @Override
@@ -126,7 +122,6 @@ public class AdministrareWorkflowServiceImpl implements AdministrareWorkflowServ
         Parcare parcare = parcareRepository.findFirstByOrderByIdAsc();
         // ziua speciala e noua, dar se salveaza prin cascade, impreuna cu parcarea
         parcare.adaugaZiSpeciala(new ZiSpeciala(data, denumire));
-        audit.inregistreazaModificare(parcare, LocalDateTime.now());
     }
 
     @Override
@@ -137,7 +132,6 @@ public class AdministrareWorkflowServiceImpl implements AdministrareWorkflowServ
         }
         Parcare parcare = parcareRepository.findFirstByOrderByIdAsc();
         parcare.setPragMurdarie(prag);
-        audit.inregistreazaModificare(parcare, LocalDateTime.now());
     }
 
     @Override

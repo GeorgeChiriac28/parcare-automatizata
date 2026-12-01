@@ -3,6 +3,7 @@ package ro.parcare.parcare_automatizate.domain.model;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
@@ -22,6 +23,8 @@ import java.util.List;
 // Entitatea root a agregatului SesiuneParcare.
 // O sesiune incepe cand masina intra si se inchide cand iese.
 @Entity
+// datele de audit (creare / modificare) le completeaza AuditListener, automat
+@EntityListeners(AuditListener.class)
 public class SesiuneParcare implements Auditabil {
 
     @Id
