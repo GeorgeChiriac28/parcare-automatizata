@@ -8,7 +8,7 @@ Documentația completă se află în **[Sprint1-Business-Domain-Design.pdf](Spri
 2. **Actori și cerințe de business** – 5 actori și 9 cerințe
 3. **Use case-uri** – diagrama de use case și descrierea celor 8 use case-uri
 4. **Fluxul de business** – diagrama de activitate pentru intrare, plată și ieșire
-5. **Modelul de domeniu** – diagrama de clase (5 agregate, 10 entități), value objects, enumerări și modelul ORM
+5. **Modelul de domeniu** – diagrama de clase (6 agregate, 12 entități), value objects, enumerări și modelul ORM
 6. **Reguli de business** – reguli de validare (pe câmpuri și pe agregate), reguli de calcul, alte reguli și tarifele de referință
 7. **Limitări și dezvoltări viitoare**
 

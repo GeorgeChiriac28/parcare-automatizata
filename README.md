@@ -10,7 +10,7 @@ Vehiculele sunt identificate după numărul de înmatriculare, citit de camere l
 | --- | --- | --- |
 | Sprint 1 | Business Domain Design – use case-uri, model de domeniu, reguli de business | Finalizat |
 | Sprint 2 | Business Model Implementation – entități Java, servicii, teste JUnit | Finalizat |
-| Sprint 3 | Persistence Model Implementation – JPA, repository-uri Spring | Planificat |
+| Sprint 3 | Persistence Model Implementation – JPA, repository-uri Spring | Finalizat |
 
 ## Structura repository-ului
 
@@ -20,17 +20,18 @@ parcare-automatizata/
 ├── pom.xml                       ← configurarea proiectului Maven
 ├── docs/
 │   ├── sprint-1/                 ← documentația Sprint 1 (PDF + diagrama tabelelor)
-│   └── sprint-2/                 ← ce conține Sprint 2 și unde se află fiecare livrabil
+│   ├── sprint-2/                 ← ce conține Sprint 2 și unde se află fiecare livrabil
+│   └── sprint-3/                 ← persistența JPA: entități, repository-uri, audit
 └── src/
     ├── main/java/ro/parcare/parcare_automatizate/
     │   ├── domain/               ← modelul de domeniu
     │   │   ├── enums/            ← valorile fixe (stări, tipuri)
-    │   │   ├── model/            ← entitățile și value object-ul NumarInmatriculare
+    │   │   ├── model/            ← entitățile JPA, value object-ul NumarInmatriculare, AuditListener
     │   │   ├── factory/          ← construirea agregatelor
-    │   │   └── services/         ← serviciile de domeniu (calcul, validare, audit)
+    │   │   └── services/         ← serviciile de domeniu (calcul, validare)
     │   ├── services/             ← serviciile de workflow (use case-urile) și notificările
     │   ├── application/          ← configurarea Spring
-    │   └── infrastructure/       ← persistența (Sprint 3)
+    │   └── infrastructure/       ← repository-urile Spring Data JPA
     └── test/java/...             ← testele JUnit, în aceleași pachete
 ```
 
@@ -41,7 +42,7 @@ Deschide proiectul în IntelliJ IDEA (Java 21), apoi clic dreapta pe proiect →
 ## Tehnologii
 
 - Java, Spring Boot (Sprint 2–3)
-- JPA / Hibernate, Spring Data JPA (Sprint 3)
+- JPA / Hibernate, Spring Data JPA, baza de date H2 în memorie (Sprint 3)
 - JUnit (teste)
 - UML pentru design, DBML ([dbdiagram.io](https://dbdiagram.io)) pentru diagrama tabelelor
 
