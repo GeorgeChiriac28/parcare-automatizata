@@ -15,7 +15,7 @@ Baza de date este **H2 în memorie**: pornește odată cu aplicația, iar tabele
 | Repository-uri Spring (`JpaRepository`) | `infrastructure/` – câte un repository pentru fiecare root de agregat, plus `PlataRepository` pentru rapoarte |
 | Operații custom (`findBy...`, `@Query`) | Metodele din tabelul „Repository-uri” de mai jos |
 | Servicii și factory-uri actualizate | `services/` folosesc repository-urile; factory-urile nu mai dau id-uri (le dă baza de date) |
-| Reguli de audit cu `@EntityListeners` | `domain/model/AuditListener` – `@PrePersist` și `@PreUpdate` completează data creării și data modificării |
+| Reguli cu `@EntityListeners` | `domain/model/AuditListener` – `@PrePersist` și `@PreUpdate` completează data creării și data modificării; `domain/model/StergereListener` – `@PreRemove` nu lasă să fie șterse o sesiune activă sau un abonament activ |
 | Teste JUnit | Teste noi pentru repository-uri și pentru audit; testele serviciilor de workflow actualizate |
 
 ## Agregatele în baza de date
@@ -56,6 +56,7 @@ Metodele `findBy...` nu au cod: Spring Data construiește interogarea din numele
 - Parcarea nu mai este un bean Spring: `AppConfig` are un `CommandLineRunner` care, la pornire, creează parcarea din `application.properties` și o salvează, dacă baza de date este goală.
 - Raportul de încasări folosește interogarea `sumaPlatilor` din `PlataRepository`.
 - Auditul nu mai este apelat manual din servicii: `AuditService` din Sprint 2 a fost înlocuit de `AuditListener`, pus pe entitățile `Parcare`, `SesiuneParcare` și `Abonament` cu `@EntityListeners(AuditListener.class)`.
+- Regulă nouă de ștergere, cu `StergereListener` (`@PreRemove`): o sesiune activă (mașina e încă în parcare) și un abonament activ nu pot fi șterse din baza de date.
 
 ## Teste
 
@@ -71,6 +72,7 @@ Testele care folosesc baza de date au `@SpringBootTest` și `@Transactional`: la
 | `VehiculRepositoryTest` | 1 | Căutarea după număr (`@Convert`) |
 | `NotificareRepositoryTest` | 1 | Notificările nerezolvate și după tip |
 | `AuditListenerTest` | 3 | `@PrePersist` și `@PreUpdate` completează datele de audit |
+| `StergereListenerTest` | 3 | `@PreRemove` refuză ștergerea unei sesiuni sau a unui abonament activ; o sesiune închisă se poate șterge |
 | `ParcareWorkflowServiceTest`, `AbonamentWorkflowServiceTest`, `AdministrareWorkflowServiceTest` | 26 | Aceleași scenarii ca în Sprint 2, acum cu baza de date |
 
-În total proiectul are **91 de teste**.
+În total proiectul are **94 de teste**.

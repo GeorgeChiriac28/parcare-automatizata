@@ -26,7 +26,7 @@ parcare-automatizata/
     ├── main/java/ro/parcare/parcare_automatizate/
     │   ├── domain/               ← modelul de domeniu
     │   │   ├── enums/            ← valorile fixe (stări, tipuri)
-    │   │   ├── model/            ← entitățile JPA, value object-ul NumarInmatriculare, AuditListener
+    │   │   ├── model/            ← entitățile JPA, value object-ul NumarInmatriculare, listener-ele JPA
     │   │   ├── factory/          ← construirea agregatelor
     │   │   └── services/         ← serviciile de domeniu (calcul, validare)
     │   ├── services/             ← serviciile de workflow (use case-urile) și notificările
