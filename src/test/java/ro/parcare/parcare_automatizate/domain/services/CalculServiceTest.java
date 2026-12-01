@@ -1,12 +1,14 @@
 package ro.parcare.parcare_automatizate.domain.services;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import ro.parcare.parcare_automatizate.domain.enums.CanalPlata;
 import ro.parcare.parcare_automatizate.domain.enums.MetodaPlata;
 import ro.parcare.parcare_automatizate.domain.enums.StarePlata;
 import ro.parcare.parcare_automatizate.domain.enums.TipPerioada;
 import ro.parcare.parcare_automatizate.domain.enums.TipZi;
-import ro.parcare.parcare_automatizate.domain.factory.ParcareFactoryImpl;
+import ro.parcare.parcare_automatizate.domain.factory.ParcareFactory;
 import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
 import ro.parcare.parcare_automatizate.domain.model.Parcare;
 import ro.parcare.parcare_automatizate.domain.model.Plata;
@@ -22,16 +24,22 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@SpringBootTest
 class CalculServiceTest {
 
-    private final CalculService calcul = new CalculServiceImpl();
+    // serviciile le primim de la Spring
+    @Autowired
+    private CalculService calcul;
+
+    @Autowired
+    private ParcareFactory parcareFactory;
 
     // 9 noiembrie 2026 este luni, 14 noiembrie este sambata
     private final LocalDate luni = LocalDate.of(2026, 11, 9);
     private final LocalDate sambata = LocalDate.of(2026, 11, 14);
 
     private Parcare creeazaParcare() {
-        return new ParcareFactoryImpl().creeazaParcare("Parcare Centru", "Str. Lapusneanu 10", 10, 8, 2, 70);
+        return parcareFactory.creeazaParcare("Parcare Centru", "Str. Lapusneanu 10", 10, 8, 2, 70);
     }
 
     private Tarif tarifLucratoare() {

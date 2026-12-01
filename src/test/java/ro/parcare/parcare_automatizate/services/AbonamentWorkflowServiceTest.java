@@ -1,18 +1,14 @@
 package ro.parcare.parcare_automatizate.services;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
 import ro.parcare.parcare_automatizate.domain.enums.StareAbonament;
 import ro.parcare.parcare_automatizate.domain.enums.TipNotificare;
-import ro.parcare.parcare_automatizate.domain.factory.AbonamentFactoryImpl;
-import ro.parcare.parcare_automatizate.domain.factory.ParcareFactoryImpl;
 import ro.parcare.parcare_automatizate.domain.model.Abonament;
 import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
-import ro.parcare.parcare_automatizate.domain.model.Parcare;
 import ro.parcare.parcare_automatizate.domain.model.Sofer;
-import ro.parcare.parcare_automatizate.domain.services.AuditServiceImpl;
-import ro.parcare.parcare_automatizate.domain.services.CalculServiceImpl;
-import ro.parcare.parcare_automatizate.domain.services.ValidareServiceImpl;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -23,22 +19,22 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@SpringBootTest(properties = {
+        "parcare.locuri-abonati=2",
+        "parcare.locuri-ocazionali=2",
+        "parcare.locuri-dizabilitati=1"
+})
+// fiecare test porneste cu o aplicatie noua, ca datele din memorie sa nu treaca dintr-un test in altul
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class AbonamentWorkflowServiceTest {
 
     private final LocalDate inceput = LocalDate.of(2026, 11, 1);
 
-    private Parcare parcare;
+    @Autowired
     private NotificareService notificari;
-    private AbonamentWorkflowService abonamente;
 
-    @BeforeEach
-    void pregateste() {
-        // 2 locuri pentru abonati
-        parcare = new ParcareFactoryImpl().creeazaParcare("Parcare Centru", "Str. Principala 1", 2, 2, 1, 70);
-        notificari = new NotificareServiceImpl();
-        abonamente = new AbonamentWorkflowServiceImpl(parcare, new AbonamentFactoryImpl(),
-                new ValidareServiceImpl(), new CalculServiceImpl(), notificari, new AuditServiceImpl());
-    }
+    @Autowired
+    private AbonamentWorkflowService abonamente;
 
     // inregistreaza un sofer cu masina data si ii cumpara un abonament
     private Abonament cumparaPentru(String numar, boolean reinnoireAutomata) {

@@ -1,16 +1,15 @@
 package ro.parcare.parcare_automatizate.services;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
 import ro.parcare.parcare_automatizate.domain.enums.CanalPlata;
 import ro.parcare.parcare_automatizate.domain.enums.MetodaPlata;
 import ro.parcare.parcare_automatizate.domain.enums.StareSesiune;
 import ro.parcare.parcare_automatizate.domain.enums.TipLoc;
 import ro.parcare.parcare_automatizate.domain.enums.TipPerioada;
 import ro.parcare.parcare_automatizate.domain.enums.TipZona;
-import ro.parcare.parcare_automatizate.domain.factory.AbonamentFactoryImpl;
-import ro.parcare.parcare_automatizate.domain.factory.ParcareFactoryImpl;
-import ro.parcare.parcare_automatizate.domain.factory.SesiuneFactoryImpl;
 import ro.parcare.parcare_automatizate.domain.model.Abonament;
 import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
 import ro.parcare.parcare_automatizate.domain.model.Parcare;
@@ -18,12 +17,6 @@ import ro.parcare.parcare_automatizate.domain.model.Plata;
 import ro.parcare.parcare_automatizate.domain.model.SesiuneParcare;
 import ro.parcare.parcare_automatizate.domain.model.Sofer;
 import ro.parcare.parcare_automatizate.domain.model.Vehicul;
-import ro.parcare.parcare_automatizate.domain.services.AuditService;
-import ro.parcare.parcare_automatizate.domain.services.AuditServiceImpl;
-import ro.parcare.parcare_automatizate.domain.services.CalculService;
-import ro.parcare.parcare_automatizate.domain.services.CalculServiceImpl;
-import ro.parcare.parcare_automatizate.domain.services.ValidareService;
-import ro.parcare.parcare_automatizate.domain.services.ValidareServiceImpl;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -35,33 +28,31 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Testeaza fluxul principal: intrare, plata, iesire.
+@SpringBootTest(properties = {
+        "parcare.locuri-abonati=2",
+        "parcare.locuri-ocazionali=2",
+        "parcare.locuri-dizabilitati=1"
+})
+// fiecare test porneste cu o aplicatie noua, ca datele din memorie sa nu treaca dintr-un test in altul
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class ParcareWorkflowServiceTest {
 
     // 9 noiembrie 2026 este luni (tarif: 5 lei pe ora, 25 lei pe zi)
     private final LocalDate luni = LocalDate.of(2026, 11, 9);
     private final NumarInmatriculare numar = new NumarInmatriculare("IS 12 ABC");
 
+    // Spring creeaza aplicatia si ne da serviciile gata legate intre ele
+    @Autowired
     private Parcare parcare;
+
+    @Autowired
     private NotificareService notificari;
+
+    @Autowired
     private AbonamentWorkflowService abonamente;
+
+    @Autowired
     private ParcareWorkflowService workflow;
-
-    // se ruleaza inainte de fiecare test, ca fiecare test sa inceapa cu o parcare noua
-    @BeforeEach
-    void pregateste() {
-        // 2 locuri abonati, 2 locuri ocazionali, 1 loc dizabilitati
-        parcare = new ParcareFactoryImpl().creeazaParcare("Parcare Centru", "Str. Principala 1", 2, 2, 1, 70);
-
-        CalculService calcul = new CalculServiceImpl();
-        ValidareService validare = new ValidareServiceImpl();
-        AuditService audit = new AuditServiceImpl();
-        notificari = new NotificareServiceImpl();
-
-        abonamente = new AbonamentWorkflowServiceImpl(parcare, new AbonamentFactoryImpl(),
-                validare, calcul, notificari, audit);
-        workflow = new ParcareWorkflowServiceImpl(parcare, new SesiuneFactoryImpl(),
-                calcul, validare, abonamente, notificari, audit);
-    }
 
     @Test
     void intrareaOcupaUnLoc() {

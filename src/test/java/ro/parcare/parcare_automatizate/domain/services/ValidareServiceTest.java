@@ -1,12 +1,14 @@
 package ro.parcare.parcare_automatizate.domain.services;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import ro.parcare.parcare_automatizate.domain.enums.CanalPlata;
 import ro.parcare.parcare_automatizate.domain.enums.MetodaPlata;
 import ro.parcare.parcare_automatizate.domain.enums.StareLoc;
 import ro.parcare.parcare_automatizate.domain.enums.StarePlata;
 import ro.parcare.parcare_automatizate.domain.enums.StareSesiune;
-import ro.parcare.parcare_automatizate.domain.factory.ParcareFactoryImpl;
+import ro.parcare.parcare_automatizate.domain.factory.ParcareFactory;
 import ro.parcare.parcare_automatizate.domain.model.Abonament;
 import ro.parcare.parcare_automatizate.domain.model.LocParcare;
 import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
@@ -19,23 +21,28 @@ import ro.parcare.parcare_automatizate.domain.model.Zona;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@SpringBootTest
 class ValidareServiceTest {
 
-    private final ValidareService validare = new ValidareServiceImpl();
+    // serviciile le primim de la Spring
+    @Autowired
+    private ValidareService validare;
+
+    @Autowired
+    private ParcareFactory parcareFactory;
 
     private final LocalDate azi = LocalDate.of(2026, 11, 9);
     private final NumarInmatriculare numar = new NumarInmatriculare("IS 12 ABC");
 
     // parcare mica: 2 locuri abonati (1, 2), 1 loc dizabilitati (3), 2 locuri ocazionali (4, 5)
     private Parcare creeazaParcare() {
-        return new ParcareFactoryImpl().creeazaParcare("Parcare Centru", "Str. Lapusneanu 10", 2, 2, 1, 70);
+        return parcareFactory.creeazaParcare("Parcare Centru", "Str. Lapusneanu 10", 2, 2, 1, 70);
     }
 
     private Zona zonaAbonati(Parcare parcare) {

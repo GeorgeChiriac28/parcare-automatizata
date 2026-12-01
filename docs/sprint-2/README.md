@@ -16,7 +16,7 @@ Tot codul se află în `src/main/java/ro/parcare/parcare_automatizate/`, iar tes
 | Serviciu de validare | `domain/services/ValidareService` – regulile pe agregate A1–A9, plus V2 și V3 |
 | Serviciu de calcul | `domain/services/CalculService` – regulile C1–C7 (facturare pe ore, plafon pe zi, taxă de întârziere, rapoarte) |
 | Serviciu de audit | `domain/services/AuditService` și interfața `domain/model/Auditabil` |
-| Clasă de configurare Spring | `application/AppConfig` |
+| Clasă de configurare Spring | `application/AppConfig` (datele parcării se citesc din `application.properties`) |
 | Teste JUnit | `src/test/java/...` – 73 de teste |
 
 ## Organizarea pachetelor
@@ -40,6 +40,8 @@ Tot codul se află în `src/main/java/ro/parcare/parcare_automatizate/`, iar tes
 | Notificare | `Notificare` | – |
 
 ## Teste
+
+Testele pentru factory-uri, serviciile de domeniu și serviciile de workflow folosesc `@SpringBootTest`: Spring pornește aplicația și dă testelor serviciile gata legate între ele, prin `@Autowired`. Testele de workflow folosesc o parcare mică (2 locuri abonați, 2 ocazionali, 1 pentru dizabilități), setată prin proprietăți, și `@DirtiesContext`, ca fiecare test să pornească cu date curate. Testele entităților sunt teste unitare simple, fără Spring.
 
 | Clasă de test | Ce verifică |
 | --- | --- |
