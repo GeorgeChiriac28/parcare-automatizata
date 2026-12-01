@@ -1,17 +1,31 @@
 package ro.parcare.parcare_automatizate.domain.model;
 
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import ro.parcare.parcare_automatizate.domain.enums.CanalPlata;
-import ro.parcare.parcare_automatizate.domain.enums.MetodaPlata;
 import ro.parcare.parcare_automatizate.domain.enums.StarePlata;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-// Componenta a agregatului SesiuneParcare.
-public class Plata {
+// Clasa de baza pentru plati. Are doua subclase:
+// PlataSesiune (plata unui sofer ocazional) si PlataAbonament (plata unei luni de abonament).
+// Toate platile se salveaza in acelasi tabel; coloana tip_plata spune ce fel de plata este.
+@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tip_plata")
+public abstract class Plata {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     // regula V6: suma este mai mare decat 0
@@ -19,13 +33,8 @@ public class Plata {
     @Positive(message = "Suma trebuie sa fie mai mare decat 0")
     private BigDecimal suma;
 
-    @NotNull(message = "Metoda de plata este obligatorie")
-    private MetodaPlata metoda;
-
-    @NotNull(message = "Canalul de plata este obligatoriu")
-    private CanalPlata canal;
-
     @NotNull(message = "Starea platii este obligatorie")
+    @Enumerated(EnumType.STRING)
     private StarePlata stare;
 
     @NotNull(message = "Data platii este obligatorie")
@@ -34,10 +43,8 @@ public class Plata {
     public Plata() {
     }
 
-    public Plata(BigDecimal suma, MetodaPlata metoda, CanalPlata canal, StarePlata stare, LocalDateTime data) {
+    public Plata(BigDecimal suma, StarePlata stare, LocalDateTime data) {
         this.suma = suma;
-        this.metoda = metoda;
-        this.canal = canal;
         this.stare = stare;
         this.data = data;
     }
@@ -56,22 +63,6 @@ public class Plata {
 
     public void setSuma(BigDecimal suma) {
         this.suma = suma;
-    }
-
-    public MetodaPlata getMetoda() {
-        return metoda;
-    }
-
-    public void setMetoda(MetodaPlata metoda) {
-        this.metoda = metoda;
-    }
-
-    public CanalPlata getCanal() {
-        return canal;
-    }
-
-    public void setCanal(CanalPlata canal) {
-        this.canal = canal;
     }
 
     public StarePlata getStare() {

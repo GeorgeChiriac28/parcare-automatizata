@@ -15,6 +15,7 @@ import ro.parcare.parcare_automatizate.domain.model.LocParcare;
 import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
 import ro.parcare.parcare_automatizate.domain.model.Parcare;
 import ro.parcare.parcare_automatizate.domain.model.Plata;
+import ro.parcare.parcare_automatizate.domain.model.PlataSesiune;
 import ro.parcare.parcare_automatizate.domain.model.SesiuneParcare;
 import ro.parcare.parcare_automatizate.domain.model.Tarif;
 import ro.parcare.parcare_automatizate.domain.model.Vehicul;
@@ -117,7 +118,7 @@ public class ParcareWorkflowServiceImpl implements ParcareWorkflowService {
         if (plataReusita) {
             stare = StarePlata.REUSITA;
         }
-        Plata plata = new Plata(suma, metoda, canal, stare, acum);
+        PlataSesiune plata = new PlataSesiune(suma, metoda, canal, stare, acum);
         sesiune.adaugaPlata(plata);
 
         // regula A6: doar o plata reusita prelungeste perioada

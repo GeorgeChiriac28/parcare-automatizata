@@ -13,7 +13,7 @@ import ro.parcare.parcare_automatizate.domain.model.Abonament;
 import ro.parcare.parcare_automatizate.domain.model.LocParcare;
 import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
 import ro.parcare.parcare_automatizate.domain.model.Parcare;
-import ro.parcare.parcare_automatizate.domain.model.Plata;
+import ro.parcare.parcare_automatizate.domain.model.PlataSesiune;
 import ro.parcare.parcare_automatizate.domain.model.SesiuneParcare;
 import ro.parcare.parcare_automatizate.domain.model.Sofer;
 import ro.parcare.parcare_automatizate.domain.model.Vehicul;
@@ -158,7 +158,7 @@ class ValidareServiceTest {
     @Test
     void plataEsuataNuPrelungestePerioada() {
         // A6
-        Plata esuata = new Plata(new BigDecimal("10.00"), MetodaPlata.CARD, CanalPlata.TONOMAT,
+        PlataSesiune esuata = new PlataSesiune(new BigDecimal("10.00"), MetodaPlata.CARD, CanalPlata.TONOMAT,
                 StarePlata.ESUATA, azi.atTime(11, 0));
         assertFalse(validare.plataPrelungestePerioada(esuata));
     }

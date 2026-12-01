@@ -9,7 +9,7 @@ import ro.parcare.parcare_automatizate.domain.enums.TipZona;
 import ro.parcare.parcare_automatizate.domain.model.Abonament;
 import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
 import ro.parcare.parcare_automatizate.domain.model.Parcare;
-import ro.parcare.parcare_automatizate.domain.model.PerioadaAbonament;
+import ro.parcare.parcare_automatizate.domain.model.PlataAbonament;
 import ro.parcare.parcare_automatizate.domain.model.SesiuneParcare;
 import ro.parcare.parcare_automatizate.domain.model.Zona;
 
@@ -80,7 +80,7 @@ class FactoryTest {
         Abonament abonament = abonamentFactory.creeazaAbonament(1L, new NumarInmatriculare("IS 12 ABC"), 1L, true,
                 LocalDate.of(2026, 11, 1), new BigDecimal("500.00"));
 
-        PerioadaAbonament perioada = abonament.getPerioade().get(0);
+        PlataAbonament perioada = abonament.getPlati().get(0);
         assertEquals(LocalDate.of(2026, 11, 30), perioada.getDataSfarsit());
         assertTrue(abonament.esteValabil(LocalDate.of(2026, 11, 20)));
     }
@@ -90,7 +90,7 @@ class FactoryTest {
         Abonament abonament = abonamentFactory.creeazaAbonament(1L, new NumarInmatriculare("IS 12 ABC"), 1L, true,
                 LocalDate.of(2026, 11, 1), new BigDecimal("500.00"));
 
-        PerioadaAbonament urmatoarea = abonamentFactory.creeazaPerioadaUrmatoare(abonament, new BigDecimal("500.00"));
+        PlataAbonament urmatoarea = abonamentFactory.creeazaPlataUrmatoare(abonament, new BigDecimal("500.00"));
         assertEquals(LocalDate.of(2026, 12, 1), urmatoarea.getDataInceput());
         assertEquals(LocalDate.of(2026, 12, 31), urmatoarea.getDataSfarsit());
     }

@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component;
 import ro.parcare.parcare_automatizate.domain.enums.StarePlata;
 import ro.parcare.parcare_automatizate.domain.model.Abonament;
 import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
-import ro.parcare.parcare_automatizate.domain.model.PerioadaAbonament;
+import ro.parcare.parcare_automatizate.domain.model.PlataAbonament;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -23,22 +23,22 @@ public class AbonamentFactoryImpl implements AbonamentFactory {
         abonament.setId(urmatorulId);
         urmatorulId++;
 
-        abonament.adaugaPerioada(creeazaPerioada(dataInceput, pret));
+        abonament.adaugaPlata(creeazaPlata(dataInceput, pret));
         abonament.setDataCreare(LocalDateTime.now());
         return abonament;
     }
 
     @Override
-    public PerioadaAbonament creeazaPerioadaUrmatoare(Abonament abonament, BigDecimal pret) {
-        List<PerioadaAbonament> perioade = abonament.getPerioade();
-        PerioadaAbonament ultima = perioade.get(perioade.size() - 1);
+    public PlataAbonament creeazaPlataUrmatoare(Abonament abonament, BigDecimal pret) {
+        List<PlataAbonament> plati = abonament.getPlati();
+        PlataAbonament ultima = plati.get(plati.size() - 1);
         LocalDate inceput = ultima.getDataSfarsit().plusDays(1);
-        return creeazaPerioada(inceput, pret);
+        return creeazaPlata(inceput, pret);
     }
 
     // o luna: de exemplu 1 noiembrie - 30 noiembrie
-    private PerioadaAbonament creeazaPerioada(LocalDate inceput, BigDecimal pret) {
+    private PlataAbonament creeazaPlata(LocalDate inceput, BigDecimal pret) {
         LocalDate sfarsit = inceput.plusMonths(1).minusDays(1);
-        return new PerioadaAbonament(inceput, sfarsit, pret, StarePlata.REUSITA);
+        return new PlataAbonament(inceput, sfarsit, pret, StarePlata.REUSITA);
     }
 }

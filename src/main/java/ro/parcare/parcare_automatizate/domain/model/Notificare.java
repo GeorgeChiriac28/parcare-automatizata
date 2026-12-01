@@ -1,5 +1,11 @@
 package ro.parcare.parcare_automatizate.domain.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import ro.parcare.parcare_automatizate.domain.enums.TipNotificare;
@@ -7,11 +13,15 @@ import ro.parcare.parcare_automatizate.domain.enums.TipNotificare;
 import java.time.LocalDateTime;
 
 // Entitatea root a agregatului Notificare: un mesaj pentru administrator.
+@Entity
 public class Notificare {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotNull(message = "Tipul notificarii este obligatoriu")
+    @Enumerated(EnumType.STRING)
     private TipNotificare tip;
 
     @NotBlank(message = "Mesajul este obligatoriu")

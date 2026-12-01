@@ -63,18 +63,18 @@ class EntitatiTest {
     @Test
     void plataCuSumaZeroNuEsteValida() {
         // regula V6
-        Plata plata = new Plata(BigDecimal.ZERO, MetodaPlata.CARD, CanalPlata.TONOMAT,
+        PlataSesiune plata = new PlataSesiune(BigDecimal.ZERO, MetodaPlata.CARD, CanalPlata.TONOMAT,
                 StarePlata.REUSITA, LocalDateTime.now());
-        Set<ConstraintViolation<Plata>> erori = validator.validate(plata);
+        Set<ConstraintViolation<PlataSesiune>> erori = validator.validate(plata);
         assertEquals(1, erori.size());
     }
 
     @Test
     void perioadaMaiLungaDeOLunaNuEsteValida() {
         // regula V7
-        PerioadaAbonament perioada = new PerioadaAbonament(LocalDate.of(2026, 11, 1),
+        PlataAbonament perioada = new PlataAbonament(LocalDate.of(2026, 11, 1),
                 LocalDate.of(2026, 12, 15), new BigDecimal("500"), StarePlata.REUSITA);
-        Set<ConstraintViolation<PerioadaAbonament>> erori = validator.validate(perioada);
+        Set<ConstraintViolation<PlataAbonament>> erori = validator.validate(perioada);
         assertEquals(1, erori.size());
     }
 
@@ -102,7 +102,7 @@ class EntitatiTest {
     @Test
     void abonamentulEsteValabilDoarInPerioadaPlatita() {
         Abonament abonament = new Abonament(1L, new NumarInmatriculare("IS 12 ABC"), 3L, true);
-        abonament.adaugaPerioada(new PerioadaAbonament(LocalDate.of(2026, 11, 1),
+        abonament.adaugaPlata(new PlataAbonament(LocalDate.of(2026, 11, 1),
                 LocalDate.of(2026, 11, 30), new BigDecimal("500"), StarePlata.REUSITA));
 
         assertTrue(abonament.esteValabil(LocalDate.of(2026, 11, 15)));

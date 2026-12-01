@@ -9,7 +9,7 @@ import ro.parcare.parcare_automatizate.domain.model.Abonament;
 import ro.parcare.parcare_automatizate.domain.model.LocParcare;
 import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
 import ro.parcare.parcare_automatizate.domain.model.Parcare;
-import ro.parcare.parcare_automatizate.domain.model.PerioadaAbonament;
+import ro.parcare.parcare_automatizate.domain.model.PlataAbonament;
 import ro.parcare.parcare_automatizate.domain.model.Sofer;
 import ro.parcare.parcare_automatizate.domain.model.Zona;
 import ro.parcare.parcare_automatizate.domain.services.AuditService;
@@ -105,8 +105,8 @@ public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
         }
 
         BigDecimal pret = calcul.gasesteTarif(parcare, acum.toLocalDate()).getPretAbonament();
-        PerioadaAbonament perioada = abonamentFactory.creeazaPerioadaUrmatoare(abonament, pret);
-        abonament.adaugaPerioada(perioada);
+        PlataAbonament plata = abonamentFactory.creeazaPlataUrmatoare(abonament, pret);
+        abonament.adaugaPlata(plata);
         abonament.setStare(StareAbonament.ACTIV);
         audit.inregistreazaModificare(abonament, acum);
         return true;

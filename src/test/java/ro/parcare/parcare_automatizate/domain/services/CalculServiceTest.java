@@ -11,7 +11,7 @@ import ro.parcare.parcare_automatizate.domain.enums.TipZi;
 import ro.parcare.parcare_automatizate.domain.factory.ParcareFactory;
 import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
 import ro.parcare.parcare_automatizate.domain.model.Parcare;
-import ro.parcare.parcare_automatizate.domain.model.Plata;
+import ro.parcare.parcare_automatizate.domain.model.PlataSesiune;
 import ro.parcare.parcare_automatizate.domain.model.SesiuneParcare;
 import ro.parcare.parcare_automatizate.domain.model.Tarif;
 import ro.parcare.parcare_automatizate.domain.model.ZiSpeciala;
@@ -123,9 +123,9 @@ class CalculServiceTest {
     void incasarileNuIncludPlatileEsuate() {
         // regula C7
         SesiuneParcare sesiune = new SesiuneParcare(new NumarInmatriculare("IS 12 ABC"), luni.atTime(9, 0), 1L);
-        sesiune.adaugaPlata(new Plata(new BigDecimal("10.00"), MetodaPlata.CARD, CanalPlata.TONOMAT,
+        sesiune.adaugaPlata(new PlataSesiune(new BigDecimal("10.00"), MetodaPlata.CARD, CanalPlata.TONOMAT,
                 StarePlata.REUSITA, luni.atTime(10, 0)));
-        sesiune.adaugaPlata(new Plata(new BigDecimal("5.00"), MetodaPlata.CARD, CanalPlata.TONOMAT,
+        sesiune.adaugaPlata(new PlataSesiune(new BigDecimal("5.00"), MetodaPlata.CARD, CanalPlata.TONOMAT,
                 StarePlata.ESUATA, luni.atTime(10, 5)));
 
         List<SesiuneParcare> sesiuni = new ArrayList<>();

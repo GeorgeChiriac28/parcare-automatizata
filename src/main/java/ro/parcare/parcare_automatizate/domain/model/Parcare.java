@@ -1,5 +1,11 @@
 package ro.parcare.parcare_automatizate.domain.model;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -14,8 +20,11 @@ import java.util.List;
 
 // Entitatea root a agregatului Parcare.
 // Zonele, tarifele si zilele speciale se adauga doar prin parcare.
+@Entity
 public class Parcare implements Auditabil {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotBlank(message = "Numele parcarii este obligatoriu")
@@ -33,10 +42,13 @@ public class Parcare implements Auditabil {
     @Max(value = 100, message = "Pragul de murdarie nu poate fi mai mare decat 100")
     private int pragMurdarie;
 
+    @OneToMany(mappedBy = "parcare", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<@Valid Zona> zone = new ArrayList<>();
 
+    @OneToMany(mappedBy = "parcare", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<@Valid Tarif> tarife = new ArrayList<>();
 
+    @OneToMany(mappedBy = "parcare", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<@Valid ZiSpeciala> zileSpeciale = new ArrayList<>();
 
     // pentru audit
@@ -54,14 +66,17 @@ public class Parcare implements Auditabil {
     }
 
     public void adaugaZona(Zona zona) {
+        zona.setParcare(this);
         zone.add(zona);
     }
 
     public void adaugaTarif(Tarif tarif) {
+        tarif.setParcare(this);
         tarife.add(tarif);
     }
 
     public void adaugaZiSpeciala(ZiSpeciala ziSpeciala) {
+        ziSpeciala.setParcare(this);
         zileSpeciale.add(ziSpeciala);
     }
 

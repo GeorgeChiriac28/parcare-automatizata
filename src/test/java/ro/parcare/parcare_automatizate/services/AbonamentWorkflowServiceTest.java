@@ -67,7 +67,7 @@ class AbonamentWorkflowServiceTest {
         Abonament abonament = cumparaPentru("IS 12 ABC", true);
 
         assertEquals(StareAbonament.ACTIV, abonament.getStare());
-        assertEquals(new BigDecimal("500.00"), abonament.getPerioade().get(0).getSuma());
+        assertEquals(new BigDecimal("500.00"), abonament.getPlati().get(0).getSuma());
     }
 
     @Test

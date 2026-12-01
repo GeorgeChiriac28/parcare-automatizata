@@ -1,17 +1,20 @@
 package ro.parcare.parcare_automatizate.domain.model;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import ro.parcare.parcare_automatizate.domain.enums.StarePlata;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-// Componenta a agregatului Abonament: o luna platita.
-public class PerioadaAbonament {
-
-    private Long id;
+// Componenta a agregatului Abonament: plata pentru o luna de abonament.
+@Entity
+@DiscriminatorValue("ABONAMENT")
+public class PlataAbonament extends Plata {
 
     @NotNull(message = "Data de inceput este obligatorie")
     private LocalDate dataInceput;
@@ -19,21 +22,19 @@ public class PerioadaAbonament {
     @NotNull(message = "Data de sfarsit este obligatorie")
     private LocalDate dataSfarsit;
 
-    @NotNull
-    @Positive(message = "Suma trebuie sa fie mai mare decat 0")
-    private BigDecimal suma;
+    // abonamentul caruia ii apartine plata
+    @ManyToOne
+    @JoinColumn(name = "id_abonament")
+    private Abonament abonament;
 
-    @NotNull(message = "Starea platii este obligatorie")
-    private StarePlata stare;
-
-    public PerioadaAbonament() {
+    public PlataAbonament() {
     }
 
-    public PerioadaAbonament(LocalDate dataInceput, LocalDate dataSfarsit, BigDecimal suma, StarePlata stare) {
+    // plata se face la inceputul perioadei
+    public PlataAbonament(LocalDate dataInceput, LocalDate dataSfarsit, BigDecimal suma, StarePlata stare) {
+        super(suma, stare, dataInceput.atStartOfDay());
         this.dataInceput = dataInceput;
         this.dataSfarsit = dataSfarsit;
-        this.suma = suma;
-        this.stare = stare;
     }
 
     // regula V7: perioada dureaza cel mult o luna si se termina dupa ce incepe
@@ -52,14 +53,6 @@ public class PerioadaAbonament {
         return !data.isBefore(dataInceput) && !data.isAfter(dataSfarsit);
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public LocalDate getDataInceput() {
         return dataInceput;
     }
@@ -76,19 +69,11 @@ public class PerioadaAbonament {
         this.dataSfarsit = dataSfarsit;
     }
 
-    public BigDecimal getSuma() {
-        return suma;
+    public Abonament getAbonament() {
+        return abonament;
     }
 
-    public void setSuma(BigDecimal suma) {
-        this.suma = suma;
-    }
-
-    public StarePlata getStare() {
-        return stare;
-    }
-
-    public void setStare(StarePlata stare) {
-        this.stare = stare;
+    public void setAbonament(Abonament abonament) {
+        this.abonament = abonament;
     }
 }

@@ -1,5 +1,14 @@
 package ro.parcare.parcare_automatizate.domain.model;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import ro.parcare.parcare_automatizate.domain.enums.StareAbonament;
@@ -11,9 +20,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Entitatea root a agregatului Abonament.
-// Fiecare luna platita este o PerioadaAbonament.
+// Fiecare luna platita este o PlataAbonament.
+@Entity
 public class Abonament implements Auditabil {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     // soferul caruia ii apartine abonamentul; este alt agregat, asa ca tinem doar id-ul
@@ -21,6 +33,7 @@ public class Abonament implements Auditabil {
     private Long idSofer;
 
     @NotNull(message = "Numarul de inmatriculare este obligatoriu")
+    @Convert(converter = NumarInmatriculareConverter.class)
     private NumarInmatriculare nrAuto;
 
     // locul rezervat; apartine agregatului Parcare, asa ca tinem doar id-ul
@@ -30,9 +43,12 @@ public class Abonament implements Auditabil {
     private boolean reinnoireAutomata;
 
     @NotNull(message = "Starea abonamentului este obligatorie")
+    @Enumerated(EnumType.STRING)
     private StareAbonament stare;
 
-    private List<@Valid PerioadaAbonament> perioade = new ArrayList<>();
+    // fiecare luna platita este o PlataAbonament
+    @OneToMany(mappedBy = "abonament", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<@Valid PlataAbonament> plati = new ArrayList<>();
 
     // pentru audit
     private LocalDateTime dataCreare;
@@ -49,8 +65,9 @@ public class Abonament implements Auditabil {
         this.stare = StareAbonament.ACTIV;
     }
 
-    public void adaugaPerioada(PerioadaAbonament perioada) {
-        perioade.add(perioada);
+    public void adaugaPlata(PlataAbonament plata) {
+        plata.setAbonament(this);
+        plati.add(plata);
     }
 
     // abonamentul este valabil la o data daca e activ si are o perioada platita care contine data
@@ -58,8 +75,8 @@ public class Abonament implements Auditabil {
         if (stare != StareAbonament.ACTIV) {
             return false;
         }
-        for (PerioadaAbonament perioada : perioade) {
-            if (perioada.getStare() == StarePlata.REUSITA && perioada.contineData(data)) {
+        for (PlataAbonament plata : plati) {
+            if (plata.getStare() == StarePlata.REUSITA && plata.contineData(data)) {
                 return true;
             }
         }
@@ -114,8 +131,8 @@ public class Abonament implements Auditabil {
         this.stare = stare;
     }
 
-    public List<PerioadaAbonament> getPerioade() {
-        return perioade;
+    public List<PlataAbonament> getPlati() {
+        return plati;
     }
 
     public LocalDateTime getDataCreare() {

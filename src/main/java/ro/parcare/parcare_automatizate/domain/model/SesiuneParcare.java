@@ -1,5 +1,14 @@
 package ro.parcare.parcare_automatizate.domain.model;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
@@ -12,11 +21,15 @@ import java.util.List;
 
 // Entitatea root a agregatului SesiuneParcare.
 // O sesiune incepe cand masina intra si se inchide cand iese.
+@Entity
 public class SesiuneParcare implements Auditabil {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotNull(message = "Numarul de inmatriculare este obligatoriu")
+    @Convert(converter = NumarInmatriculareConverter.class)
     private NumarInmatriculare nrAuto;
 
     @NotNull(message = "Ora intrarii este obligatorie")
@@ -27,15 +40,18 @@ public class SesiuneParcare implements Auditabil {
 
     private LocalDateTime oraIesire;
 
+    @Enumerated(EnumType.STRING)
     private TipPerioada tipPerioada;
 
     @NotNull(message = "Starea sesiunii este obligatorie")
+    @Enumerated(EnumType.STRING)
     private StareSesiune stare;
 
     // locul apartine altui agregat (Parcare), asa ca tinem doar id-ul lui
     private Long idLoc;
 
-    private List<@Valid Plata> plati = new ArrayList<>();
+    @OneToMany(mappedBy = "sesiune", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<@Valid PlataSesiune> plati = new ArrayList<>();
 
     // pentru audit
     private LocalDateTime dataCreare;
@@ -51,7 +67,8 @@ public class SesiuneParcare implements Auditabil {
         this.stare = StareSesiune.ACTIVA;
     }
 
-    public void adaugaPlata(Plata plata) {
+    public void adaugaPlata(PlataSesiune plata) {
+        plata.setSesiune(this);
         plati.add(plata);
     }
 
@@ -128,7 +145,7 @@ public class SesiuneParcare implements Auditabil {
         this.idLoc = idLoc;
     }
 
-    public List<Plata> getPlati() {
+    public List<PlataSesiune> getPlati() {
         return plati;
     }
 
