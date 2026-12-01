@@ -1,8 +1,10 @@
 package ro.parcare.parcare_automatizate.services;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ro.parcare.parcare_automatizate.domain.enums.StareAbonament;
 import ro.parcare.parcare_automatizate.domain.enums.StareLoc;
+import ro.parcare.parcare_automatizate.domain.enums.StarePlata;
 import ro.parcare.parcare_automatizate.domain.enums.TipNotificare;
 import ro.parcare.parcare_automatizate.domain.enums.TipZi;
 import ro.parcare.parcare_automatizate.domain.model.Abonament;
@@ -13,32 +15,38 @@ import ro.parcare.parcare_automatizate.domain.model.SesiuneParcare;
 import ro.parcare.parcare_automatizate.domain.model.Tarif;
 import ro.parcare.parcare_automatizate.domain.model.ZiSpeciala;
 import ro.parcare.parcare_automatizate.domain.services.AuditService;
-import ro.parcare.parcare_automatizate.domain.services.CalculService;
 import ro.parcare.parcare_automatizate.domain.services.ValidareService;
+import ro.parcare.parcare_automatizate.infrastructure.ParcareRepository;
+import ro.parcare.parcare_automatizate.infrastructure.PlataRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+// @Transactional: fiecare metoda lucreaza intr-o tranzactie cu baza de date.
+// Parcarea citita prin repository e urmarita de JPA: tarifele, zilele speciale sau pragul
+// modificate aici se salveaza singure la sfarsitul tranzactiei (prin cascade pentru liste).
 @Service
+@Transactional
 public class AdministrareWorkflowServiceImpl implements AdministrareWorkflowService {
 
-    private final Parcare parcare;
+    private final ParcareRepository parcareRepository;
+    private final PlataRepository plataRepository;
     private final ValidareService validare;
-    private final CalculService calcul;
     private final ParcareWorkflowService parcareWorkflow;
     private final AbonamentWorkflowService abonamente;
     private final NotificareService notificari;
     private final AuditService audit;
 
-    public AdministrareWorkflowServiceImpl(Parcare parcare, ValidareService validare, CalculService calcul,
+    public AdministrareWorkflowServiceImpl(ParcareRepository parcareRepository, PlataRepository plataRepository,
+                                           ValidareService validare,
                                            ParcareWorkflowService parcareWorkflow,
                                            AbonamentWorkflowService abonamente,
                                            NotificareService notificari, AuditService audit) {
-        this.parcare = parcare;
+        this.parcareRepository = parcareRepository;
+        this.plataRepository = plataRepository;
         this.validare = validare;
-        this.calcul = calcul;
         this.parcareWorkflow = parcareWorkflow;
         this.abonamente = abonamente;
         this.notificari = notificari;
@@ -47,6 +55,7 @@ public class AdministrareWorkflowServiceImpl implements AdministrareWorkflowServ
 
     @Override
     public void raporteazaSenzor(int numarLoc, StareLoc stare, LocalDateTime acum) {
+        Parcare parcare = parcareRepository.findFirstByOrderByIdAsc();
         LocParcare loc = parcare.gasesteLocDupaNumar(numarLoc);
         if (loc == null) {
             throw new IllegalArgumentException("Nu exista locul cu numarul " + numarLoc);
@@ -57,6 +66,7 @@ public class AdministrareWorkflowServiceImpl implements AdministrareWorkflowServ
 
     @Override
     public void verificaLocuriRezervate(LocalDateTime acum) {
+        Parcare parcare = parcareRepository.findFirstByOrderByIdAsc();
         List<SesiuneParcare> sesiuni = parcareWorkflow.getSesiuni();
 
         for (Abonament abonament : abonamente.getAbonamente()) {
@@ -83,6 +93,7 @@ public class AdministrareWorkflowServiceImpl implements AdministrareWorkflowServ
     @Override
     public void raporteazaMurdarie(int nivel, LocalDateTime acum) {
         // decizia de curatenie apartine administratorului
+        Parcare parcare = parcareRepository.findFirstByOrderByIdAsc();
         if (nivel > parcare.getPragMurdarie()) {
             notificari.trimite(TipNotificare.MURDARIE,
                     "Nivelul de murdarie (" + nivel + ") a depasit pragul de " + parcare.getPragMurdarie(), acum);
@@ -98,6 +109,7 @@ public class AdministrareWorkflowServiceImpl implements AdministrareWorkflowServ
             throw new IllegalArgumentException("Toate preturile trebuie sa fie mai mari decat 0");
         }
 
+        Parcare parcare = parcareRepository.findFirstByOrderByIdAsc();
         for (Tarif tarif : parcare.getTarife()) {
             if (tarif.getTipZi() == tipZi) {
                 tarif.setPretOra(pretOra);
@@ -111,6 +123,8 @@ public class AdministrareWorkflowServiceImpl implements AdministrareWorkflowServ
 
     @Override
     public void adaugaZiSpeciala(LocalDate data, String denumire) {
+        Parcare parcare = parcareRepository.findFirstByOrderByIdAsc();
+        // ziua speciala e noua, dar se salveaza prin cascade, impreuna cu parcarea
         parcare.adaugaZiSpeciala(new ZiSpeciala(data, denumire));
         audit.inregistreazaModificare(parcare, LocalDateTime.now());
     }
@@ -121,17 +135,26 @@ public class AdministrareWorkflowServiceImpl implements AdministrareWorkflowServ
         if (prag < 0 || prag > 100) {
             throw new IllegalArgumentException("Pragul de murdarie trebuie sa fie intre 0 si 100");
         }
+        Parcare parcare = parcareRepository.findFirstByOrderByIdAsc();
         parcare.setPragMurdarie(prag);
         audit.inregistreazaModificare(parcare, LocalDateTime.now());
     }
 
     @Override
     public BigDecimal raportIncasari(LocalDate zi) {
-        return calcul.incasariPeZi(parcareWorkflow.getSesiuni(), zi);
+        // platile reusite din ziua respectiva (de la 00:00 pana a doua zi la 00:00)
+        BigDecimal suma = plataRepository.sumaPlatilor(StarePlata.REUSITA, zi.atStartOfDay(),
+                zi.plusDays(1).atStartOfDay());
+        // daca nu exista nicio plata, baza de date intoarce null
+        if (suma == null) {
+            return BigDecimal.ZERO;
+        }
+        return suma;
     }
 
     @Override
     public double raportGradOcupare() {
+        Parcare parcare = parcareRepository.findFirstByOrderByIdAsc();
         return parcare.gradOcupare();
     }
 

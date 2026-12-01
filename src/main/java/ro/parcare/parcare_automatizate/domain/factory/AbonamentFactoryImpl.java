@@ -14,14 +14,11 @@ import java.util.List;
 @Component
 public class AbonamentFactoryImpl implements AbonamentFactory {
 
-    private long urmatorulId = 1;
-
     @Override
     public Abonament creeazaAbonament(Long idSofer, NumarInmatriculare nrAuto, Long idLoc, boolean reinnoireAutomata,
                                       LocalDate dataInceput, BigDecimal pret) {
         Abonament abonament = new Abonament(idSofer, nrAuto, idLoc, reinnoireAutomata);
-        abonament.setId(urmatorulId);
-        urmatorulId++;
+        // id-ul il da baza de date, la salvare
 
         abonament.adaugaPlata(creeazaPlata(dataInceput, pret));
         abonament.setDataCreare(LocalDateTime.now());

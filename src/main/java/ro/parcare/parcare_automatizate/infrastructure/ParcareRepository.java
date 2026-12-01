@@ -8,4 +8,7 @@ import ro.parcare.parcare_automatizate.domain.model.Parcare;
 public interface ParcareRepository extends JpaRepository<Parcare, Long> {
 
     Parcare findByNume(String nume);
+
+    // aplicatia lucreaza cu o singura parcare: prima salvata
+    Parcare findFirstByOrderByIdAsc();
 }

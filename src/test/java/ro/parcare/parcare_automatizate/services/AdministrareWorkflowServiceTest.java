@@ -3,7 +3,7 @@ package ro.parcare.parcare_automatizate.services;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.transaction.annotation.Transactional;
 import ro.parcare.parcare_automatizate.domain.enums.CanalPlata;
 import ro.parcare.parcare_automatizate.domain.enums.MetodaPlata;
 import ro.parcare.parcare_automatizate.domain.enums.StareLoc;
@@ -14,6 +14,7 @@ import ro.parcare.parcare_automatizate.domain.model.Abonament;
 import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
 import ro.parcare.parcare_automatizate.domain.model.Parcare;
 import ro.parcare.parcare_automatizate.domain.model.Sofer;
+import ro.parcare.parcare_automatizate.infrastructure.ParcareRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,15 +27,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
         "parcare.locuri-ocazionali=2",
         "parcare.locuri-dizabilitati=1"
 })
-// fiecare test porneste cu o aplicatie noua, ca datele din memorie sa nu treaca dintr-un test in altul
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+// @Transactional: la sfarsitul fiecarui test, tot ce s-a salvat in baza de date se anuleaza,
+// asa ca fiecare test porneste cu parcarea goala
+@Transactional
 class AdministrareWorkflowServiceTest {
 
     private final LocalDate luni = LocalDate.of(2026, 11, 9);
     private final NumarInmatriculare numar = new NumarInmatriculare("IS 12 ABC");
 
     @Autowired
-    private Parcare parcare;
+    private ParcareRepository parcareRepository;
 
     @Autowired
     private AbonamentWorkflowService abonamente;
@@ -50,7 +52,7 @@ class AdministrareWorkflowServiceTest {
         // regula A7: abonatul nu e in parcare, dar senzorul spune ca locul lui e ocupat
         Sofer sofer = abonamente.inregistreazaSofer("Ion Popescu", "0712345678", "ion@exemplu.ro", numar);
         Abonament abonament = abonamente.cumparaAbonament(sofer.getId(), numar, true, LocalDate.of(2026, 11, 1));
-        int numarLoc = parcare.gasesteLoc(abonament.getIdLoc()).getNumar();
+        int numarLoc = parcare().gasesteLoc(abonament.getIdLoc()).getNumar();
 
         administrare.raporteazaSenzor(numarLoc, StareLoc.OCUPAT, luni.atTime(10, 0));
 
@@ -64,7 +66,7 @@ class AdministrareWorkflowServiceTest {
         Sofer sofer = abonamente.inregistreazaSofer("Ion Popescu", "0712345678", "ion@exemplu.ro", numar);
         Abonament abonament = abonamente.cumparaAbonament(sofer.getId(), numar, true, LocalDate.of(2026, 11, 1));
         workflow.intrare(numar, luni.atTime(8, 0));
-        int numarLoc = parcare.gasesteLoc(abonament.getIdLoc()).getNumar();
+        int numarLoc = parcare().gasesteLoc(abonament.getIdLoc()).getNumar();
 
         administrare.raporteazaSenzor(numarLoc, StareLoc.LIBER, luni.atTime(8, 5));
 
@@ -119,6 +121,12 @@ class AdministrareWorkflowServiceTest {
         workflow.intrare(numar, luni.atTime(10, 0));
         workflow.plateste(numar, TipPerioada.ORA, MetodaPlata.CARD, CanalPlata.TONOMAT, true, luni.atTime(11, 10));
 
-        assertEquals(new BigDecimal("10.00"), administrare.raportIncasari(luni));
+        // compareTo compara doar valoarea (10 = 10.00)
+        assertEquals(0, new BigDecimal("10.00").compareTo(administrare.raportIncasari(luni)));
+    }
+
+    // parcarea salvata in baza de date la pornirea aplicatiei
+    private Parcare parcare() {
+        return parcareRepository.findFirstByOrderByIdAsc();
     }
 }

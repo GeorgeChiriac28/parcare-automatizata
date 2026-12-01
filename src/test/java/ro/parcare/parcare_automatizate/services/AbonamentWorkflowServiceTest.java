@@ -3,7 +3,7 @@ package ro.parcare.parcare_automatizate.services;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.transaction.annotation.Transactional;
 import ro.parcare.parcare_automatizate.domain.enums.StareAbonament;
 import ro.parcare.parcare_automatizate.domain.enums.TipNotificare;
 import ro.parcare.parcare_automatizate.domain.model.Abonament;
@@ -24,8 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         "parcare.locuri-ocazionali=2",
         "parcare.locuri-dizabilitati=1"
 })
-// fiecare test porneste cu o aplicatie noua, ca datele din memorie sa nu treaca dintr-un test in altul
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+// @Transactional: la sfarsitul fiecarui test, tot ce s-a salvat in baza de date se anuleaza,
+// asa ca fiecare test porneste cu parcarea goala
+@Transactional
 class AbonamentWorkflowServiceTest {
 
     private final LocalDate inceput = LocalDate.of(2026, 11, 1);

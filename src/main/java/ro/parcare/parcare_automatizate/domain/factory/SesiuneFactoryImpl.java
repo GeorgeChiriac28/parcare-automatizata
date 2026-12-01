@@ -9,14 +9,11 @@ import java.time.LocalDateTime;
 @Component
 public class SesiuneFactoryImpl implements SesiuneFactory {
 
-    private long urmatorulId = 1;
-
     @Override
     public SesiuneParcare creeazaSesiune(NumarInmatriculare nrAuto, LocalDateTime oraIntrare, Long idLoc) {
         // constructorul pune deja starea ACTIVA
+        // id-ul il da baza de date, la salvare
         SesiuneParcare sesiune = new SesiuneParcare(nrAuto, oraIntrare, idLoc);
-        sesiune.setId(urmatorulId);
-        urmatorulId++;
         sesiune.setDataCreare(LocalDateTime.now());
         return sesiune;
     }

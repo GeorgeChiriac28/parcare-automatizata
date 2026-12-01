@@ -3,7 +3,7 @@ package ro.parcare.parcare_automatizate.services;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.transaction.annotation.Transactional;
 import ro.parcare.parcare_automatizate.domain.enums.CanalPlata;
 import ro.parcare.parcare_automatizate.domain.enums.MetodaPlata;
 import ro.parcare.parcare_automatizate.domain.enums.StareSesiune;
@@ -17,6 +17,7 @@ import ro.parcare.parcare_automatizate.domain.model.Plata;
 import ro.parcare.parcare_automatizate.domain.model.SesiuneParcare;
 import ro.parcare.parcare_automatizate.domain.model.Sofer;
 import ro.parcare.parcare_automatizate.domain.model.Vehicul;
+import ro.parcare.parcare_automatizate.infrastructure.ParcareRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -33,8 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         "parcare.locuri-ocazionali=2",
         "parcare.locuri-dizabilitati=1"
 })
-// fiecare test porneste cu o aplicatie noua, ca datele din memorie sa nu treaca dintr-un test in altul
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+// @Transactional: la sfarsitul fiecarui test, tot ce s-a salvat in baza de date se anuleaza,
+// asa ca fiecare test porneste cu parcarea goala
+@Transactional
 class ParcareWorkflowServiceTest {
 
     // 9 noiembrie 2026 este luni (tarif: 5 lei pe ora, 25 lei pe zi)
@@ -43,7 +45,7 @@ class ParcareWorkflowServiceTest {
 
     // Spring creeaza aplicatia si ne da serviciile gata legate intre ele
     @Autowired
-    private Parcare parcare;
+    private ParcareRepository parcareRepository;
 
     @Autowired
     private NotificareService notificari;
@@ -83,7 +85,7 @@ class ParcareWorkflowServiceTest {
         workflow.inregistreazaVehicul(new Vehicul(numar, LocalDate.of(2027, 1, 1)));
         SesiuneParcare sesiune = workflow.intrare(numar, luni.atTime(10, 0));
 
-        assertEquals(TipLoc.DIZABILITATI, parcare.gasesteLoc(sesiune.getIdLoc()).getTip());
+        assertEquals(TipLoc.DIZABILITATI, parcare().gasesteLoc(sesiune.getIdLoc()).getTip());
     }
 
     @Test
@@ -139,5 +141,10 @@ class ParcareWorkflowServiceTest {
 
         assertEquals(abonament.getIdLoc(), sesiune.getIdLoc());
         assertTrue(workflow.iesire(numar, luni.atTime(18, 0)));
+    }
+
+    // parcarea salvata in baza de date la pornirea aplicatiei
+    private Parcare parcare() {
+        return parcareRepository.findFirstByOrderByIdAsc();
     }
 }

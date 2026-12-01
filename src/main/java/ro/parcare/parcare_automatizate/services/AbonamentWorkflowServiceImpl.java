@@ -1,6 +1,7 @@
 package ro.parcare.parcare_automatizate.services;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ro.parcare.parcare_automatizate.domain.enums.StareAbonament;
 import ro.parcare.parcare_automatizate.domain.enums.TipNotificare;
 import ro.parcare.parcare_automatizate.domain.enums.TipZona;
@@ -15,33 +16,40 @@ import ro.parcare.parcare_automatizate.domain.model.Zona;
 import ro.parcare.parcare_automatizate.domain.services.AuditService;
 import ro.parcare.parcare_automatizate.domain.services.CalculService;
 import ro.parcare.parcare_automatizate.domain.services.ValidareService;
+import ro.parcare.parcare_automatizate.infrastructure.AbonamentRepository;
+import ro.parcare.parcare_automatizate.infrastructure.ParcareRepository;
+import ro.parcare.parcare_automatizate.infrastructure.SoferRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
+// @Transactional: fiecare metoda lucreaza intr-o tranzactie cu baza de date.
+// Obiectele citite prin repository sunt urmarite de JPA: daca le modificam,
+// modificarile se salveaza singure la sfarsitul tranzactiei. Apelam save() doar pentru obiecte noi.
 @Service
+@Transactional
 public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
 
-    private final Parcare parcare;
+    private final ParcareRepository parcareRepository;
+    private final AbonamentRepository abonamentRepository;
+    private final SoferRepository soferRepository;
     private final AbonamentFactory abonamentFactory;
     private final ValidareService validare;
     private final CalculService calcul;
     private final NotificareService notificari;
     private final AuditService audit;
 
-    // pana in Sprint 3 tinem soferii si abonamentele in liste in memorie
-    private final List<Sofer> soferi = new ArrayList<>();
-    private final List<Abonament> abonamente = new ArrayList<>();
-    private long urmatorulIdSofer = 1;
-
     // Spring ne da singur obiectele de care avem nevoie (prin constructor)
-    public AbonamentWorkflowServiceImpl(Parcare parcare, AbonamentFactory abonamentFactory,
+    public AbonamentWorkflowServiceImpl(ParcareRepository parcareRepository,
+                                        AbonamentRepository abonamentRepository,
+                                        SoferRepository soferRepository, AbonamentFactory abonamentFactory,
                                         ValidareService validare, CalculService calcul,
                                         NotificareService notificari, AuditService audit) {
-        this.parcare = parcare;
+        this.parcareRepository = parcareRepository;
+        this.abonamentRepository = abonamentRepository;
+        this.soferRepository = soferRepository;
         this.abonamentFactory = abonamentFactory;
         this.validare = validare;
         this.calcul = calcul;
@@ -52,21 +60,13 @@ public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
     @Override
     public Sofer inregistreazaSofer(String nume, String telefon, String email, NumarInmatriculare nrAuto) {
         Sofer sofer = new Sofer(nume, telefon, email);
-        sofer.setId(urmatorulIdSofer);
-        urmatorulIdSofer++;
         sofer.adaugaVehicul(nrAuto);
-        soferi.add(sofer);
-        return sofer;
+        return soferRepository.save(sofer);
     }
 
     @Override
     public Sofer gasesteSofer(Long idSofer) {
-        for (Sofer sofer : soferi) {
-            if (sofer.getId().equals(idSofer)) {
-                return sofer;
-            }
-        }
-        return null;
+        return soferRepository.findById(idSofer).orElse(null);
     }
 
     @Override
@@ -81,22 +81,30 @@ public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
             throw new IllegalStateException("Vehiculul " + nrAuto + " are deja un abonament valabil");
         }
         // regula A3
+        Parcare parcare = parcareRepository.findFirstByOrderByIdAsc();
+        List<Abonament> abonamente = abonamentRepository.findAll();
         if (!validare.poateCreaAbonament(parcare, abonamente)) {
             throw new IllegalStateException("Nu mai sunt locuri libere pentru abonati");
         }
 
-        LocParcare loc = primulLocLiberPentruAbonament();
+        LocParcare loc = primulLocLiberPentruAbonament(parcare, abonamente);
         BigDecimal pret = calcul.gasesteTarif(parcare, dataInceput).getPretAbonament();
 
         Abonament abonament = abonamentFactory.creeazaAbonament(idSofer, nrAuto, loc.getId(), reinnoireAutomata,
                 dataInceput, pret);
         audit.inregistreazaCreare(abonament, LocalDateTime.now());
-        abonamente.add(abonament);
-        return abonament;
+        // cascade: odata cu abonamentul se salveaza si prima plata
+        return abonamentRepository.save(abonament);
     }
 
     @Override
-    public boolean reinnoieste(Abonament abonament, boolean plataReusita, LocalDateTime acum) {
+    public boolean reinnoieste(Abonament abonamentPrimit, boolean plataReusita, LocalDateTime acum) {
+        // citim abonamentul din baza de date, ca modificarile de mai jos sa fie salvate
+        Abonament abonament = abonamentRepository.findById(abonamentPrimit.getId()).orElse(null);
+        if (abonament == null) {
+            throw new IllegalArgumentException("Abonamentul nu exista");
+        }
+
         if (!plataReusita) {
             // abonamentul expira la sfarsitul perioadei curente
             notificari.trimite(TipNotificare.PLATA_ESUATA,
@@ -104,7 +112,9 @@ public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
             return false;
         }
 
+        Parcare parcare = parcareRepository.findFirstByOrderByIdAsc();
         BigDecimal pret = calcul.gasesteTarif(parcare, acum.toLocalDate()).getPretAbonament();
+        // plata noua se salveaza prin cascade, impreuna cu abonamentul
         PlataAbonament plata = abonamentFactory.creeazaPlataUrmatoare(abonament, pret);
         abonament.adaugaPlata(plata);
         abonament.setStare(StareAbonament.ACTIV);
@@ -114,8 +124,8 @@ public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
 
     @Override
     public Abonament gasesteAbonamentValabil(NumarInmatriculare nrAuto, LocalDate data) {
-        for (Abonament abonament : abonamente) {
-            if (abonament.getNrAuto().equals(nrAuto) && abonament.esteValabil(data)) {
+        for (Abonament abonament : abonamentRepository.findByNrAuto(nrAuto)) {
+            if (abonament.esteValabil(data)) {
                 return abonament;
             }
         }
@@ -124,8 +134,8 @@ public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
 
     @Override
     public void verificaExpirari(LocalDate azi, LocalDateTime acum) {
-        for (Abonament abonament : abonamente) {
-            if (abonament.getStare() == StareAbonament.ACTIV && !abonament.esteValabil(azi)) {
+        for (Abonament abonament : abonamentRepository.findByStare(StareAbonament.ACTIV)) {
+            if (!abonament.esteValabil(azi)) {
                 if (abonament.isReinnoireAutomata()) {
                     // plata automata cu cardul salvat
                     reinnoieste(abonament, true, acum);
@@ -139,15 +149,15 @@ public class AbonamentWorkflowServiceImpl implements AbonamentWorkflowService {
 
     @Override
     public List<Abonament> getAbonamente() {
-        return abonamente;
+        return abonamentRepository.findAll();
     }
 
     @Override
     public List<Sofer> getSoferi() {
-        return soferi;
+        return soferRepository.findAll();
     }
 
-    private LocParcare primulLocLiberPentruAbonament() {
+    private LocParcare primulLocLiberPentruAbonament(Parcare parcare, List<Abonament> abonamente) {
         for (Zona zona : parcare.getZone()) {
             if (zona.getTip() == TipZona.ABONATI) {
                 for (LocParcare loc : zona.getLocuri()) {
