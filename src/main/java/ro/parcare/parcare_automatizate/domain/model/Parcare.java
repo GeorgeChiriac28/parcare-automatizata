@@ -33,14 +33,11 @@ public class Parcare implements Auditabil {
     @Max(value = 100, message = "Pragul de murdarie nu poate fi mai mare decat 100")
     private int pragMurdarie;
 
-    @Valid
-    private List<Zona> zone = new ArrayList<>();
+    private List<@Valid Zona> zone = new ArrayList<>();
 
-    @Valid
-    private List<Tarif> tarife = new ArrayList<>();
+    private List<@Valid Tarif> tarife = new ArrayList<>();
 
-    @Valid
-    private List<ZiSpeciala> zileSpeciale = new ArrayList<>();
+    private List<@Valid ZiSpeciala> zileSpeciale = new ArrayList<>();
 
     // pentru audit
     private LocalDateTime dataCreare;

@@ -69,7 +69,7 @@ class FactoryTest {
     @Test
     void abonamentulNouAreOLunaPlatita() {
         AbonamentFactory factory = new AbonamentFactoryImpl();
-        Abonament abonament = factory.creeazaAbonament(new NumarInmatriculare("IS 12 ABC"), 1L, true,
+        Abonament abonament = factory.creeazaAbonament(1L, new NumarInmatriculare("IS 12 ABC"), 1L, true,
                 LocalDate.of(2026, 11, 1), new BigDecimal("500.00"));
 
         PerioadaAbonament perioada = abonament.getPerioade().get(0);
@@ -80,7 +80,7 @@ class FactoryTest {
     @Test
     void perioadaUrmatoareIncepeDupaUltima() {
         AbonamentFactory factory = new AbonamentFactoryImpl();
-        Abonament abonament = factory.creeazaAbonament(new NumarInmatriculare("IS 12 ABC"), 1L, true,
+        Abonament abonament = factory.creeazaAbonament(1L, new NumarInmatriculare("IS 12 ABC"), 1L, true,
                 LocalDate.of(2026, 11, 1), new BigDecimal("500.00"));
 
         PerioadaAbonament urmatoarea = factory.creeazaPerioadaUrmatoare(abonament, new BigDecimal("500.00"));

@@ -16,6 +16,10 @@ public class Abonament implements Auditabil {
 
     private Long id;
 
+    // soferul caruia ii apartine abonamentul; este alt agregat, asa ca tinem doar id-ul
+    @NotNull(message = "Abonamentul trebuie sa apartina unui sofer")
+    private Long idSofer;
+
     @NotNull(message = "Numarul de inmatriculare este obligatoriu")
     private NumarInmatriculare nrAuto;
 
@@ -28,8 +32,7 @@ public class Abonament implements Auditabil {
     @NotNull(message = "Starea abonamentului este obligatorie")
     private StareAbonament stare;
 
-    @Valid
-    private List<PerioadaAbonament> perioade = new ArrayList<>();
+    private List<@Valid PerioadaAbonament> perioade = new ArrayList<>();
 
     // pentru audit
     private LocalDateTime dataCreare;
@@ -38,7 +41,8 @@ public class Abonament implements Auditabil {
     public Abonament() {
     }
 
-    public Abonament(NumarInmatriculare nrAuto, Long idLoc, boolean reinnoireAutomata) {
+    public Abonament(Long idSofer, NumarInmatriculare nrAuto, Long idLoc, boolean reinnoireAutomata) {
+        this.idSofer = idSofer;
         this.nrAuto = nrAuto;
         this.idLoc = idLoc;
         this.reinnoireAutomata = reinnoireAutomata;
@@ -68,6 +72,14 @@ public class Abonament implements Auditabil {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getIdSofer() {
+        return idSofer;
+    }
+
+    public void setIdSofer(Long idSofer) {
+        this.idSofer = idSofer;
     }
 
     public NumarInmatriculare getNrAuto() {

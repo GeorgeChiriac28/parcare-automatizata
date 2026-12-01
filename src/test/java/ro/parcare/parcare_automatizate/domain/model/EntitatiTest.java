@@ -101,11 +101,30 @@ class EntitatiTest {
 
     @Test
     void abonamentulEsteValabilDoarInPerioadaPlatita() {
-        Abonament abonament = new Abonament(new NumarInmatriculare("IS 12 ABC"), 3L, true);
+        Abonament abonament = new Abonament(1L, new NumarInmatriculare("IS 12 ABC"), 3L, true);
         abonament.adaugaPerioada(new PerioadaAbonament(LocalDate.of(2026, 11, 1),
                 LocalDate.of(2026, 11, 30), new BigDecimal("500"), StarePlata.REUSITA));
 
         assertTrue(abonament.esteValabil(LocalDate.of(2026, 11, 15)));
         assertFalse(abonament.esteValabil(LocalDate.of(2026, 12, 5)));
+    }
+
+    @Test
+    void soferCuEmailGresitNuEsteValid() {
+        // regula V9
+        Sofer sofer = new Sofer("Ion Popescu", "0712345678", "email-gresit");
+        Set<ConstraintViolation<Sofer>> erori = validator.validate(sofer);
+        assertEquals(1, erori.size());
+    }
+
+    @Test
+    void soferulPoateAveaMaiMulteMasini() {
+        Sofer sofer = new Sofer("Ion Popescu", "0712345678", "ion@exemplu.ro");
+        sofer.adaugaVehicul(new NumarInmatriculare("IS 12 ABC"));
+        sofer.adaugaVehicul(new NumarInmatriculare("B 123 XYZ"));
+
+        assertEquals(2, sofer.getVehicule().size());
+        assertTrue(sofer.areVehicul(new NumarInmatriculare("B 123 XYZ")));
+        assertFalse(sofer.areVehicul(new NumarInmatriculare("CJ 07 AAA")));
     }
 }

@@ -6,6 +6,7 @@ import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
 import ro.parcare.parcare_automatizate.domain.model.Parcare;
 import ro.parcare.parcare_automatizate.domain.model.Plata;
 import ro.parcare.parcare_automatizate.domain.model.SesiuneParcare;
+import ro.parcare.parcare_automatizate.domain.model.Sofer;
 import ro.parcare.parcare_automatizate.domain.model.Vehicul;
 
 import java.time.LocalDate;
@@ -48,4 +49,7 @@ public interface ValidareService {
 
     // A8: abonatul este in parcare, dar locul lui rezervat este liber
     boolean abonatParcatPeAltLoc(LocParcare locRezervat, Abonament abonament, List<SesiuneParcare> sesiuni);
+
+    // A9: abonamentul se face doar pentru o masina a soferului
+    boolean soferulDetineVehiculul(Sofer sofer, NumarInmatriculare nrAuto);
 }

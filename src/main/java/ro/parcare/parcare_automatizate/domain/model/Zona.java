@@ -23,8 +23,7 @@ public class Zona {
     @Positive(message = "Zona trebuie sa aiba cel putin un loc")
     private int nrLocuri;
 
-    @Valid
-    private List<LocParcare> locuri = new ArrayList<>();
+    private List<@Valid LocParcare> locuri = new ArrayList<>();
 
     public Zona() {
     }

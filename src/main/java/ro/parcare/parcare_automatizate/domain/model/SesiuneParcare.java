@@ -35,8 +35,7 @@ public class SesiuneParcare implements Auditabil {
     // locul apartine altui agregat (Parcare), asa ca tinem doar id-ul lui
     private Long idLoc;
 
-    @Valid
-    private List<Plata> plati = new ArrayList<>();
+    private List<@Valid Plata> plati = new ArrayList<>();
 
     // pentru audit
     private LocalDateTime dataCreare;

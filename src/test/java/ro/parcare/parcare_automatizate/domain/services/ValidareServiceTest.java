@@ -13,6 +13,7 @@ import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
 import ro.parcare.parcare_automatizate.domain.model.Parcare;
 import ro.parcare.parcare_automatizate.domain.model.Plata;
 import ro.parcare.parcare_automatizate.domain.model.SesiuneParcare;
+import ro.parcare.parcare_automatizate.domain.model.Sofer;
 import ro.parcare.parcare_automatizate.domain.model.Vehicul;
 import ro.parcare.parcare_automatizate.domain.model.Zona;
 
@@ -100,10 +101,10 @@ class ValidareServiceTest {
         // A3: zona abonatilor are 2 locuri
         Parcare parcare = creeazaParcare();
         List<Abonament> abonamente = new ArrayList<>();
-        abonamente.add(new Abonament(new NumarInmatriculare("IS 11 AAA"), 1L, true));
+        abonamente.add(new Abonament(1L, new NumarInmatriculare("IS 11 AAA"), 1L, true));
         assertTrue(validare.poateCreaAbonament(parcare, abonamente));
 
-        abonamente.add(new Abonament(new NumarInmatriculare("IS 22 BBB"), 2L, true));
+        abonamente.add(new Abonament(1L, new NumarInmatriculare("IS 22 BBB"), 2L, true));
         assertFalse(validare.poateCreaAbonament(parcare, abonamente));
     }
 
@@ -111,7 +112,7 @@ class ValidareServiceTest {
     void unLocRezervatNuPoateFiDatAltuiAbonat() {
         // A3
         List<Abonament> abonamente = new ArrayList<>();
-        abonamente.add(new Abonament(new NumarInmatriculare("IS 11 AAA"), 1L, true));
+        abonamente.add(new Abonament(1L, new NumarInmatriculare("IS 11 AAA"), 1L, true));
 
         assertFalse(validare.locDisponibilPentruAbonament(1L, abonamente));
         assertTrue(validare.locDisponibilPentruAbonament(2L, abonamente));
@@ -161,7 +162,7 @@ class ValidareServiceTest {
         Parcare parcare = creeazaParcare();
         LocParcare locRezervat = zonaAbonati(parcare).getLocuri().get(0);
         locRezervat.setStare(StareLoc.OCUPAT);
-        Abonament abonament = new Abonament(numar, locRezervat.getId(), true);
+        Abonament abonament = new Abonament(1L, numar, locRezervat.getId(), true);
 
         assertTrue(validare.locOcupatIncorect(locRezervat, abonament, new ArrayList<>()));
     }
@@ -171,11 +172,21 @@ class ValidareServiceTest {
         // A8: abonatul e in parcare, dar locul lui e liber
         Parcare parcare = creeazaParcare();
         LocParcare locRezervat = zonaAbonati(parcare).getLocuri().get(0);
-        Abonament abonament = new Abonament(numar, locRezervat.getId(), true);
+        Abonament abonament = new Abonament(1L, numar, locRezervat.getId(), true);
 
         List<SesiuneParcare> sesiuni = new ArrayList<>();
         sesiuni.add(new SesiuneParcare(numar, azi.atTime(9, 0), 4L));
 
         assertTrue(validare.abonatParcatPeAltLoc(locRezervat, abonament, sesiuni));
+    }
+
+    @Test
+    void abonamentulSeFaceDoarPentruMasinaSoferului() {
+        // regula A9
+        Sofer sofer = new Sofer("Ion Popescu", "0712345678", "ion@exemplu.ro");
+        sofer.adaugaVehicul(numar);
+
+        assertTrue(validare.soferulDetineVehiculul(sofer, numar));
+        assertFalse(validare.soferulDetineVehiculul(sofer, new NumarInmatriculare("B 123 XYZ")));
     }
 }

@@ -133,10 +133,29 @@ Table plata {
   data timestamp [not null]
 }
 
+// ---------- Agregat Sofer ----------
+
+Table sofer {
+  id bigint [pk, increment]
+  nume varchar [not null]
+  telefon varchar [not null]
+  email varchar
+}
+
+Table sofer_vehicul {
+  id_sofer bigint [not null, ref: > sofer.id]
+  nr_auto varchar [not null]
+
+  indexes {
+    (id_sofer, nr_auto) [pk]
+  }
+}
+
 // ---------- Agregat Abonament ----------
 
 Table abonament {
   id bigint [pk, increment]
+  id_sofer bigint [not null, ref: > sofer.id]
   nr_auto varchar [not null]
   id_loc bigint [not null, unique, ref: - loc_parcare.id]
   reinnoire_automata boolean [not null]

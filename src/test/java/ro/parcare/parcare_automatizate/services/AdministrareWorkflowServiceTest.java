@@ -14,6 +14,7 @@ import ro.parcare.parcare_automatizate.domain.factory.SesiuneFactoryImpl;
 import ro.parcare.parcare_automatizate.domain.model.Abonament;
 import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
 import ro.parcare.parcare_automatizate.domain.model.Parcare;
+import ro.parcare.parcare_automatizate.domain.model.Sofer;
 import ro.parcare.parcare_automatizate.domain.services.AuditService;
 import ro.parcare.parcare_automatizate.domain.services.AuditServiceImpl;
 import ro.parcare.parcare_automatizate.domain.services.CalculService;
@@ -57,7 +58,8 @@ class AdministrareWorkflowServiceTest {
     @Test
     void locRezervatOcupatDeAltcinevaGenereazaNotificare() {
         // regula A7: abonatul nu e in parcare, dar senzorul spune ca locul lui e ocupat
-        Abonament abonament = abonamente.cumparaAbonament(numar, true, LocalDate.of(2026, 11, 1));
+        Sofer sofer = abonamente.inregistreazaSofer("Ion Popescu", "0712345678", "ion@exemplu.ro", numar);
+        Abonament abonament = abonamente.cumparaAbonament(sofer.getId(), numar, true, LocalDate.of(2026, 11, 1));
         int numarLoc = parcare.gasesteLoc(abonament.getIdLoc()).getNumar();
 
         administrare.raporteazaSenzor(numarLoc, StareLoc.OCUPAT, luni.atTime(10, 0));
@@ -69,7 +71,8 @@ class AdministrareWorkflowServiceTest {
     @Test
     void abonatulParcatPeAltLocGenereazaNotificare() {
         // regula A8: abonatul a intrat, dar senzorul spune ca locul lui e liber
-        Abonament abonament = abonamente.cumparaAbonament(numar, true, LocalDate.of(2026, 11, 1));
+        Sofer sofer = abonamente.inregistreazaSofer("Ion Popescu", "0712345678", "ion@exemplu.ro", numar);
+        Abonament abonament = abonamente.cumparaAbonament(sofer.getId(), numar, true, LocalDate.of(2026, 11, 1));
         workflow.intrare(numar, luni.atTime(8, 0));
         int numarLoc = parcare.gasesteLoc(abonament.getIdLoc()).getNumar();
 

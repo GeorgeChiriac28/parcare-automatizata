@@ -17,9 +17,9 @@ public class AbonamentFactoryImpl implements AbonamentFactory {
     private long urmatorulId = 1;
 
     @Override
-    public Abonament creeazaAbonament(NumarInmatriculare nrAuto, Long idLoc, boolean reinnoireAutomata,
+    public Abonament creeazaAbonament(Long idSofer, NumarInmatriculare nrAuto, Long idLoc, boolean reinnoireAutomata,
                                       LocalDate dataInceput, BigDecimal pret) {
-        Abonament abonament = new Abonament(nrAuto, idLoc, reinnoireAutomata);
+        Abonament abonament = new Abonament(idSofer, nrAuto, idLoc, reinnoireAutomata);
         abonament.setId(urmatorulId);
         urmatorulId++;
 

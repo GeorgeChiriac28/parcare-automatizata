@@ -13,6 +13,7 @@ import ro.parcare.parcare_automatizate.domain.model.NumarInmatriculare;
 import ro.parcare.parcare_automatizate.domain.model.Parcare;
 import ro.parcare.parcare_automatizate.domain.model.Plata;
 import ro.parcare.parcare_automatizate.domain.model.SesiuneParcare;
+import ro.parcare.parcare_automatizate.domain.model.Sofer;
 import ro.parcare.parcare_automatizate.domain.model.Vehicul;
 import ro.parcare.parcare_automatizate.domain.model.Zona;
 
@@ -140,5 +141,10 @@ public class ValidareServiceImpl implements ValidareService {
         boolean locLiber = locRezervat.getStare() == StareLoc.LIBER;
         boolean abonatInParcare = areSesiuneActiva(abonament.getNrAuto(), sesiuni);
         return locLiber && abonatInParcare;
+    }
+
+    @Override
+    public boolean soferulDetineVehiculul(Sofer sofer, NumarInmatriculare nrAuto) {
+        return sofer != null && sofer.areVehicul(nrAuto);
     }
 }
