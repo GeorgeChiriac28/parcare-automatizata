@@ -8,16 +8,25 @@ Tot codul se află în `src/main/java/ro/parcare/parcare_automatizate/`, iar tes
 
 | Livrabil | Unde |
 | --- | --- |
-| Clase de entități | `model/` – 11 entități: `Parcare`, `Zona`, `LocParcare`, `Tarif`, `ZiSpeciala`, `SesiuneParcare`, `Plata`, `Abonament`, `PerioadaAbonament`, `Vehicul`, `Notificare` |
-| Value objects | `model/NumarInmatriculare` și cele 11 enumerări din `enums/` |
+| Clase de entități | `domain/model/` – 11 entități: `Parcare`, `Zona`, `LocParcare`, `Tarif`, `ZiSpeciala`, `SesiuneParcare`, `Plata`, `Abonament`, `PerioadaAbonament`, `Vehicul`, `Notificare` |
+| Value objects | `domain/model/NumarInmatriculare` și cele 11 enumerări din `domain/enums/` |
 | Validări JavaBean (adnotări) | În entități: `@NotNull`, `@NotBlank`, `@Positive`, `@Min`, `@Max`, `@AssertTrue` (regulile V1–V8) |
-| Factory-uri pentru agregate | `factory/` – `ParcareFactory`, `SesiuneFactory`, `AbonamentFactory` (interfață + implementare) |
-| Servicii de workflow | `service/ParcareWorkflowService` (UC1–UC4), `service/AbonamentWorkflowService` (UC5), `service/AdministrareWorkflowService` (UC6–UC8) |
-| Serviciu de validare | `service/ValidareService` – regulile pe agregate A1–A8, plus V2 și V3 |
-| Serviciu de calcul | `service/CalculService` – regulile C1–C7 (facturare pe ore, plafon pe zi, taxă de întârziere, rapoarte) |
-| Serviciu de audit | `service/AuditService` și interfața `model/Auditabil` |
-| Clasă de configurare Spring | `config/AppConfig` |
+| Factory-uri pentru agregate | `domain/factory/` – `ParcareFactory`, `SesiuneFactory`, `AbonamentFactory` (interfață + implementare) |
+| Servicii de workflow | `services/ParcareWorkflowService` (UC1–UC4), `services/AbonamentWorkflowService` (UC5), `services/AdministrareWorkflowService` (UC6–UC8) |
+| Serviciu de validare | `domain/services/ValidareService` – regulile pe agregate A1–A8, plus V2 și V3 |
+| Serviciu de calcul | `domain/services/CalculService` – regulile C1–C7 (facturare pe ore, plafon pe zi, taxă de întârziere, rapoarte) |
+| Serviciu de audit | `domain/services/AuditService` și interfața `domain/model/Auditabil` |
+| Clasă de configurare Spring | `application/AppConfig` |
 | Teste JUnit | `src/test/java/...` – 68 de teste |
+
+## Organizarea pachetelor
+
+| Pachet | Conținut |
+| --- | --- |
+| `domain` | Tot modelul de domeniu: entități, agregate, value objects, factory-uri și serviciile de domeniu (calcul, validare, audit) |
+| `services` | Serviciile de workflow, câte unul pentru fiecare grup de use case-uri, plus notificările |
+| `application` | Configurarea aplicației Spring |
+| `infrastructure` | Persistența cu JPA și repository-urile (Sprint 3) |
 
 ## Agregate
 

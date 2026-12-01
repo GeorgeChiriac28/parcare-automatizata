@@ -23,12 +23,15 @@ parcare-automatizata/
 │   └── sprint-2/                 ← ce conține Sprint 2 și unde se află fiecare livrabil
 └── src/
     ├── main/java/ro/parcare/parcare_automatizate/
-    │   ├── enums/                ← valorile fixe (stări, tipuri)
-    │   ├── model/                ← entitățile și value object-ul NumarInmatriculare
-    │   ├── factory/              ← construirea agregatelor
-    │   ├── service/              ← regulile de business (calcul, validare, workflow, audit)
-    │   └── config/               ← configurarea Spring
-    └── test/java/...             ← testele JUnit
+    │   ├── domain/               ← modelul de domeniu
+    │   │   ├── enums/            ← valorile fixe (stări, tipuri)
+    │   │   ├── model/            ← entitățile și value object-ul NumarInmatriculare
+    │   │   ├── factory/          ← construirea agregatelor
+    │   │   └── services/         ← serviciile de domeniu (calcul, validare, audit)
+    │   ├── services/             ← serviciile de workflow (use case-urile) și notificările
+    │   ├── application/          ← configurarea Spring
+    │   └── infrastructure/       ← persistența (Sprint 3)
+    └── test/java/...             ← testele JUnit, în aceleași pachete
 ```
 
 ## Cum rulezi testele
